@@ -5,11 +5,19 @@ html, body, #root {
 
 body {
 	font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-	/* Deep blue gradient background */
+	/* Deep blue gradient background for dark mode */
 	background: linear-gradient(180deg, #001021 0%, #071530 60%, #071226 100%);
 	color-scheme: dark;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
+	transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Light mode styles */
+body.light {
+	background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 60%, #cbd5e1 100%);
+	color: #1f2937;
+	color-scheme: light;
 }
 
 /* Smooth scrolling for navigation */
@@ -55,6 +63,15 @@ html {
 	height: 3px;
 	background: linear-gradient(90deg,#60a5fa,#7c3aed);
 	border-radius: 2px;
+}
+
+/* Light mode nav active */
+body.light .nav-active {
+	color: #1f2937 !important;
+}
+
+body.light .nav-active::after {
+	background: linear-gradient(90deg,#3b82f6,#7c3aed);
 }
 
 .skill-icon {
@@ -146,6 +163,17 @@ a, button {
 	transition: opacity 260ms ease, transform 260ms ease;
 }
 .hero-subtitle.fade-up { transform: translateY(-4px); opacity: 1; }
+
+/* Light mode hero styles */
+body.light .hero-title {
+	background: linear-gradient(90deg, #1f2937, #3b82f6 60%);
+	-webkit-background-clip: text;
+	background-clip: text;
+}
+
+body.light .hero-subtitle {
+	color: #6b7280;
+}
 
 /* Small responsive helper */
 @media (max-width: 640px) {

@@ -2,6 +2,20 @@ import React, { useEffect, useState } from "react";
 import "../App.css"; // Base styles
 
 export default function Portfolio() {
+  const [theme, setTheme] = useState('dark');
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+    document.body.className = savedTheme;
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+    document.body.className = newTheme;
+    localStorage.setItem('theme', newTheme);
+  };
   const placeholder =
     "data:image/svg+xml;utf8," +
     encodeURIComponent(
@@ -50,6 +64,7 @@ export default function Portfolio() {
   }, []);
 
   const [active, setActive] = useState("");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-white">
@@ -101,6 +116,33 @@ export default function Portfolio() {
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="p-2 rounded-md bg-white/10 hover:bg-white/20 transition-colors"
+            >
+              {theme === 'dark' ? (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z" />
+                </svg>
+              ) : (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" />
+                </svg>
+              )}
+            </button>
             <a
               href="https://github.com/"
               target="_blank"
@@ -120,6 +162,7 @@ export default function Portfolio() {
             </a>
             <a
               href="/Resume.pdf"
+              download="Resume.pdf"
               className="inline-block bg-white/6 text-white px-4 py-2 rounded-md text-sm hover:bg-white/10 transition"
             >
               Resume
@@ -127,7 +170,11 @@ export default function Portfolio() {
           </div>
 
           <div className="md:hidden">
-            <button aria-label="menu" className="p-2 rounded-md bg-white/6">
+            <button
+              aria-label="menu"
+              className="p-2 rounded-md bg-white/20 hover:bg-white/30 transition-colors"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
@@ -140,6 +187,77 @@ export default function Portfolio() {
             </button>
           </div>
         </div>
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden bg-black/90 backdrop-blur-sm border-b border-white/6">
+            <nav className="container mx-auto px-4 py-4 flex flex-col gap-4 text-sm text-[#cbd5e1]">
+              <a
+                href="#about"
+                className={`hover:text-white transition ${
+                  active === "about" ? "nav-active" : ""
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                About
+              </a>
+              <a
+                href="#skills"
+                className={`hover:text-white transition ${
+                  active === "skills" ? "nav-active" : ""
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Skills
+              </a>
+              <a
+                href="#projects"
+                className={`hover:text-white transition ${
+                  active === "projects" ? "nav-active" : ""
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Projects
+              </a>
+              <a
+                href="#contact"
+                className={`hover:text-white transition ${
+                  active === "contact" ? "nav-active" : ""
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Contact
+              </a>
+              <div className="flex items-center gap-3 pt-2 border-t border-white/6">
+                <a
+                  href="https://github.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="github"
+                  className="text-[#cbd5e1] hover:text-white transition"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.2.8-.5v-2c-3.3.7-4-1.6-4-1.6-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1 1.6-.8 1.9-1.3.2-.7.6-1.1 1.1-1.4-2.6-.3-5.3-1.3-5.3-5.7 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3 .9a10 10 0 015.5 0c2.1-1.2 3-.9 3-.9.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4.4-2.7 5.4-5.3 5.7.6.5 1 1.3 1 2.6v3.9c0 .3.2.6.8.5A12 12 0 0012 .5z" />
+                  </svg>
+                </a>
+                <a
+                  href="/Resume.pdf"
+                  className="inline-block bg-white/6 text-white px-4 py-2 rounded-md text-sm hover:bg-white/10 transition"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Resume
+                </a>
+              </div>
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* MAIN */}
@@ -293,8 +411,15 @@ export default function Portfolio() {
               <ProjectCard
                 title="Portfolio Website"
                 description="This portfolio website built with React and Tailwind CSS to showcase my skills and projects."
-                imageUrl="/port.png"
+                imageUrl="/porfolio.png"
                 tags={["React", "Tailwind", "Vite"]}
+              />
+              <ProjectCard
+                title="Smart Attendance Tracking System"
+                description="An intelligent attendance tracking system using facial recognition and RFID, built with React, Node.js, and Supabase."
+                imageUrl="/attendence.png"
+                href="https://ed-attend.vercel.app"
+                tags={["React", "Node.js", "Supabase"]}
               />
             </div>
           </div>
