@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import "../App.css"; // Base styles
 
 export default function Portfolio() {
@@ -66,10 +66,36 @@ export default function Portfolio() {
   const [active, setActive] = useState("");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  // Auto-hide header on scroll: hide when scrolling down, show when scrolling up
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY || window.pageYOffset;
+      // hide header when scrolling down past 80px, show when scrolling up
+      if (currentY > lastScrollY.current && currentY > 80) {
+        setIsHeaderHidden(true);
+        // close mobile menu if open while hiding header
+        if (isMenuOpen) setIsMenuOpen(false);
+      } else {
+        setIsHeaderHidden(false);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isMenuOpen]);
+
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-white">
       {/* Navbar */}
-      <header className="sticky top-0 z-30 backdrop-blur-sm bg-black/30 border-b border-white/6">
+      <header
+        className={`sticky top-0 z-30 backdrop-blur-sm bg-black/30 border-b border-white/6 transform transition-transform duration-300 ${
+          isHeaderHidden ? "-translate-y-full pointer-events-none" : "translate-y-0"
+        }`}
+      >
         <div className="container mx-auto flex items-center justify-between py-3 px-4">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center font-bold">
@@ -116,6 +142,23 @@ export default function Portfolio() {
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
+            <a
+              href="https://www.linkedin.com/in/bharath-reo"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              className="p-2 rounded-md bg-white/10 hover:bg-white/20 transition-colors text-[#cbd5e1] hover:text-[#0077b5]"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+            </a>
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
@@ -230,35 +273,46 @@ export default function Portfolio() {
               </a>
               <div className="flex items-center gap-3 pt-2 border-t border-white/6">
                 <a
+                  href="https://www.linkedin.com/in/bharath-reo"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#cbd5e1] hover:text-[#0077b5] transition"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  LinkedIn
+                </a>
+                <a
                   href="https://github.com/"
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="github"
                   className="text-[#cbd5e1] hover:text-white transition"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.2.8-.5v-2c-3.3.7-4-1.6-4-1.6-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 .1 1.6-.8 1.9-1.3.2-.7.6-1.1 1.1-1.4-2.6-.3-5.3-1.3-5.3-5.7 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3 .9a10 10 0 015.5 0c2.1-1.2 3-.9 3-.9.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4.4-2.7 5.4-5.3 5.7.6.5 1 1.3 1 2.6v3.9c0 .3.2.6.8.5A12 12 0 0012 .5z" />
-                  </svg>
-                </a>
-                <a
-                  href="/Resume.pdf"
-                  className="inline-block bg-white/6 text-white px-4 py-2 rounded-md text-sm hover:bg-white/10 transition"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Resume
+                  GitHub
                 </a>
               </div>
             </nav>
           </div>
         )}
       </header>
+
+      {/* Scroll Indicator */}
+      <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-20 animate-bounce">
+        <a href="#about" className="flex flex-col items-center text-[#cbd5e1] hover:text-white transition">
+          <span className="text-xs mb-2">Scroll</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+            className="animate-pulse"
+          >
+            <path d="M12 16a1 1 0 0 1-.707-.293l-4-4a1 1 0 1 1 1.414-1.414L12 13.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4A1 1 0 0 1 12 16zm0-6a1 1 0 0 1-.707-.293l-4-4a1 1 0 1 1 1.414-1.414L12 7.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4A1 1 0 0 1 12 10z"/>
+            <path d="M12 22a1 1 0 0 1-.707-.293l-4-4a1 1 0 1 1 1.414-1.414L12 19.586l2.293-2.293a1 1 0 1 1 1.414 1.414l-4 4A1 1 0 0 1 12 22z"/>
+          </svg>
+        </a>
+      </div>
 
       {/* MAIN */}
       <main className="flex-1 container mx-auto px-4 py-8">
